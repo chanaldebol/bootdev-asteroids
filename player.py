@@ -1,9 +1,12 @@
+import sys
+
 import pygame
 
 from circleshape import CircleShape
 from constants import (
     LINE_WIDTH,
     PLAYER_RADIUS,
+    PLAYER_SHOOT_COOLDOWN,
     PLAYER_SHOOT_SPEED,
     PLAYER_SPEED,
     PLAYER_TURN_SPEED,
@@ -20,6 +23,7 @@ class Player(CircleShape):
     def __init__(self, x, y):
         super().__init__(x, y, PLAYER_RADIUS)
         self.rotation = 0
+        self.shoot_cooldown = 0
 
     # TODO: using a time delta here feels wrong... Should probably be refactored to rotate a certain
     # number of degrees, to be calculated by the caller
@@ -38,6 +42,9 @@ class Player(CircleShape):
     def update(self, dt):
         keys = pygame.key.get_pressed()
 
+        if self.shoot_cooldown > 0:
+            self.shoot_cooldown -= dt
+
         # TODO: Configurable keymapping
         # kind of bogus. See TODO on rotate()
         if keys[pygame.K_a]:
@@ -48,8 +55,11 @@ class Player(CircleShape):
             self.move(dt)
         if keys[pygame.K_s]:
             self.move(-dt)
-        if keys[pygame.K_SPACE]:
+        if keys[pygame.K_SPACE] and self.shoot_cooldown <= 0:
             self.shoot()
+            self.shoot_cooldown = PLAYER_SHOOT_COOLDOWN
+        if keys[pygame.K_ESCAPE]:
+            sys.exit()
 
     def triangle(self):
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
